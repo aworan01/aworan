@@ -1,0 +1,20 @@
+name: Publish NetMirror TV APK
+on:
+  push:
+    branches: [netmirror-tv]
+    paths: ['netmirror/part*', '.github/workflows/netmirror-tv.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cat netmirror/partaa netmirror/partab | gzip -dc > NetMirror-TV-3.7.5.apk
+          echo 'ef584f7cc093bc400025b6183b13b5657f66e2e3b9ede9b8c20fa258d85433cf  NetMirror-TV-3.7.5.apk' | sha256sum -c -
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create netmirror-tv-3.7.5 NetMirror-TV-3.7.5.apk --target "$GITHUB_SHA" --prerelease --title 'NetMirror TV 3.7.5' --notes 'Unofficial debug-signed Android TV test build based on https://github.com/smartworldarafath/Netmirror. Device testing pending.'
